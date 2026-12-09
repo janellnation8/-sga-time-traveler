@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SGA Time Traveler Challenge</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0039A6,#0066cc,#91c9ff);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:900px;
+background:white;
+border-radius:20px;
+padding:30px;
+box-shadow:0 10px 40px rgba(0,0,0,.25);
+}
+
+h1{
+text-align:center;
+color:#0039A6;
+margin-bottom:15px;
+}
+
+.subtitle{
+text-align:center;
+margin-bottom:25px;
+color:#555;
+}
+
+.stats{
+display:flex;
+justify-content:space-between;
+margin-bottom:15px;
+font-weight:bold;
+}
+
+#timer{
+color:#cc0000;
+}
+
+.progress-bar{
+height:20px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+margin-bottom:25px;
+}
+
+.progress-fill{
+height:100%;
+width:0%;
+background:#0039A6;
+transition:.5s;
+}
+
+#question{
+font-size:1.4rem;
+font-weight:bold;
+margin-bottom:20px;
+min-height:80px;
+}
+
+.answer-btn{
+width:100%;
+padding:15px;
+margin:10px 0;
+border:none;
+border-radius:10px;
+background:#0039A6;
+color:white;
+font-size:1rem;
+cursor:pointer;
+transition:.3s;
+}
+
+.answer-btn:hover{
+background:#0056d6;
+transform:translateY(-2px);
+}
+
+#result{
+text-align:center;
+font-size:1.3rem;
+font-weight:bold;
+margin:20px 0;
+min-height:40px;
+}
+
+.correct{
+color:green;
+animation:pop .5s;
+}
+
+.wrong{
+color:red;
+animation:shake .4s;
+}
+
+.badges{
+margin-top:20px;
+text-align:center;
+}
+
+.badge{
+display:inline-block;
+padding:10px 15px;
+margin:4px;
+border-radius:30px;
+background:gold;
+font-weight:bold;
+color:black;
+}
+
+#nextBtn{
+display:none;
+margin-top:15px;
+width:100%;
+padding:15px;
+background:#28a745;
+color:white;
+border:none;
+border-radius:10px;
+font-size:1rem;
+cursor:pointer;
+}
+
+#nextBtn:hover{
+background:#218838;
+}
+
+.start-screen,
+.end-screen{
+text-align:center;
+}
+
+.big-btn{
+padding:15px 30px;
+font-size:1.2rem;
+background:#0039A6;
+color:white;
+border:none;
+border-radius:12px;
+cursor:pointer;
+margin-top:20px;
+}
+
+.big-btn:hover{
+background:#0056d6;
+}
+
+.hidden{
+display:none;
+}
+
+.rank{
+font-size:2rem;
+margin:15px 0;
+}
+
+@keyframes pop{
+0%{transform:scale(.5);}
+100%{transform:scale(1);}
+}
+
+@keyframes shake{
+0%,100%{transform:translateX(0);}
+25%{transform:translateX(-8px);}
+75%{transform:translateX(8px);}
+}
+
+.confetti{
+position:fixed;
+width:10px;
+height:10px;
+top:-10px;
+animation:fall 5s linear forwards;
+}
+
+@keyframes fall{
+0%{
+transform:translateY(-10px) rotate(0deg);
+}
+100%{
+transform:translateY(110vh) rotate(720deg);
+}
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div id="startScreen" class="start-screen">
+<h1>🎓 SGA Time Traveler Challenge</h1>
+<p class="subtitle">
+Travel through Georgia State University's Student Government history
+and become an SGA Master Historian!
+</p>
+
+<button class="big-btn" onclick="startGame()">
+Start Adventure
+</button>
+</div>
+
+<div id="gameScreen" class="hidden">
+
+<div class="stats">
+<div id="score">Score: 0</div>
+<div id="timer">Time: 60</div>
+</div>
+
+<div class="progress-bar">
+<div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div id="progress"></div>
+
+<div id="question"></div>
+
+<div id="answers"></div>
+
+<div id="result"></div>
+
+<button id="nextBtn">
+Next Question
+</button>
+
+<div class="badges" id="badges"></div>
+
+</div>
+
+<div id="endScreen" class="hidden">
+<h1>🏆 Mission Complete!</h1>
+
+<div id="finalScore"></div>
+<div id="rank" class="rank"></div>
+
+<div id="badgeSummary"></div>
+
+<button class="big-btn" onclick="location.reload()">
+Play Again
+</button>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question:"What is the primary purpose of SGA?",
+answers:[
+"Manage university finances",
+"Advocate for students and communicate with leadership",
+"Teach classes",
+"Operate athletics"
+],
+correct:1
+},
+
+{
+question:"What was the governing body called in 1933?",
+answers:[
+"Student Senate",
+"SGA",
+"Student Council",
+"Leadership Board"
+],
+correct:2
+},
+
+{
+question:"Which accomplishment was associated with the early council?",
+answers:[
+"School newspaper",
+"Football stadium",
+"Bookstore",
+"Student housing"
+],
+correct:0
+},
+
+{
+question:"Why were two student councils created in 1935?",
+answers:[
+"Day and Night programs",
+"Graduate students",
+"Athletics",
+"Separate campuses"
+],
+correct:0
+},
+
+{
+question:"What newspapers represented the two programs?",
+answers:[
+"Chronicle and Signal",
+"Junior Collegiate and Evening Signal",
+"Review and Gazette",
+"Panther Press and Chronicle"
+],
+correct:1
+},
+
+{
+question:"What name was adopted in 1961?",
+answers:[
+"Student Senate",
+"Student Assembly",
+"Student Government Association",
+"Leadership Board"
+],
+correct:2
+},
+
+{
+question:"What happened in 1968?",
+answers:[
+"SGA ended",
+"Day and Night boards merged",
+"Elections ended",
+"Programming Board formed"
+],
+correct:1
+},
+
+{
+question:"How was representation maintained after 1968?",
+answers:[
+"Two vice presidents",
+"Four presidents",
+"No officers",
+"Faculty appointments"
+],
+correct:0
+},
+
+{
+question:"Who led the constitutional restructuring in 1979?",
+answers:[
+"George Sparks",
+"John Knapp",
+"James Allen",
+"Don Harden"
+],
+correct:1
+},
+
+{
+question:"What major change occurred in 1979?",
+answers:[
+"Programming Board became independent",
+"SGA dissolved",
+"Elections stopped",
+"Colors changed"
+],
+correct:0
+}
+
+];
+
+let score = 0;
+let current = 0;
+let timer;
+let timeLeft = 60;
+let badges = [];
+
+function startGame(){
+
+document.getElementById('startScreen')
+.classList.add('hidden');
+
+document.getElementById('gameScreen')
+.classList.remove('hidden');
+
+loadQuestion();
+}
+
+function startTimer(){
+
+clearInterval(timer);
+
+timeLeft = 60;
+
+document.getElementById('timer')
+.innerHTML = "Time: " + timeLeft;
+
+timer = setInterval(()=>{
+
+timeLeft--;
+
+document.getElementById('timer')
+.innerHTML = "Time: " + timeLeft;
+
+if(timeLeft<=0){
+
+clearInterval(timer);
+
+document.getElementById('result')
+.innerHTML =
+"<span class='wrong'>⏰ Time's Up!</span>";
+
+document.getElementById('nextBtn')
+.style.display="block";
+}
+
+},1000);
+
+}
+
+function loadQuestion(){
+
+startTimer();
+
+const q = questions[current];
+
+document.getElementById('progress')
+.innerHTML =
+`Question ${current+1} of ${questions.length}`;
+
+document.getElementById('progressFill')
+.style.width =
+(current/questions.length*100)+"%";
+
+document.getElementById('question')
+.innerHTML = q.question;
+
+let html="";
+
+q.answers.forEach((answer,index)=>{
+
+html += `
+<button class="answer-btn"
+onclick="checkAnswer(${index})">
+${answer}
+</button>
+`;
+
+});
+
+document.getElementById('answers')
+.innerHTML = html;
+
+document.getElementById('result').innerHTML="";
+
+document.getElementById('nextBtn')
+.style.display="none";
+}
+
+function updateBadges(){
+
+if(score>=20 && !badges.includes("Historian")){
+badges.push("🏅 Historian");
+}
+
+if(score>=50 && !badges.includes("Archivist")){
+badges.push("📜 Archivist");
+}
+
+if(score>=80 && !badges.includes("Expert")){
+badges.push("🎓 SGA Expert");
+}
+
+document.getElementById('badges').innerHTML =
+badges.map(b =>
+`<span class="badge">${b}</span>`
+).join("");
+
+}
+
+function checkAnswer(choice){
+
+clearInterval(timer);
+
+const q = questions[current];
+
+document.querySelectorAll('.answer-btn')
+.forEach(btn=>btn.disabled=true);
+
+if(choice===q.correct){
+
+score += 10;
+
+document.getElementById('result')
+.innerHTML =
+"<span class='correct'>✅ Correct!</span>";
+
+}else{
+
+document.getElementById('result')
+.innerHTML =
+`<span class='wrong'>
+❌ Correct Answer:
+${q.answers[q.correct]}
+</span>`;
+}
+
+document.getElementById('score')
+.innerHTML = "Score: " + score;
+
+updateBadges();
+
+document.getElementById('nextBtn')
+.style.display="block";
+}
+
+document
+.getElementById('nextBtn')
+.addEventListener('click',()=>{
+
+current++;
+
+if(current<questions.length){
+
+loadQuestion();
+
+}else{
+
+bossBattle();
+
+}
+
+});
+
+function bossBattle(){
+
+document.getElementById('question')
+.innerHTML =
+"🏆 FINAL BOSS:<br><br>Choose the correct timeline order.";
+
+document.getElementById('answers').innerHTML =
+
+`
+<button class="answer-btn"
+onclick="finishBoss(true)">
+1933 → 1935 → 1961 → 1968 → 1979
+</button>
+
+<button class="answer-btn"
+onclick="finishBoss(false)">
+1935 → 1933 → 1968 → 1961 → 1979
+</button>
+
+<button class="answer-btn"
+onclick="finishBoss(false)">
+1961 → 1933 → 1979 → 1968 → 1935
+</button>
+`;
+
+document.getElementById('nextBtn')
+.style.display="none";
+}
+
+function finishBoss(correct){
+
+if(correct){
+
+score += 50;
+
+document.getElementById('result')
+.innerHTML =
+"<span class='correct'>🎉 Timeline Master!</span>";
+
+}
+
+setTimeout(showResults,1000);
+}
+
+function showResults(){
+
+document.getElementById('gameScreen')
+.classList.add('hidden');
+
+document.getElementById('endScreen')
+.classList.remove('hidden');
+
+document.getElementById('finalScore')
+.innerHTML =
+`<h2>Final Score: ${score}</h2>`;
+
+let rank = "🥉 Bronze Historian";
+
+if(score >= 80){
+rank = "🥈 Silver Historian";
+}
+
+if(score >= 120){
+rank = "🥇 Gold Master Historian";
+confetti();
+}
+
+document.getElementById('rank')
+.innerHTML = rank;
+
+document.getElementById('badgeSummary')
+.innerHTML =
+badges.map(b =>
+`<span class="badge">${b}</span>`
+).join("");
+}
+
+function confetti(){
+
+for(let i=0;i<150;i++){
+
+let conf = document.createElement("div");
+conf.classList.add("confetti");
+
+conf.style.left =
+Math.random()*100 + "vw";
+
+conf.style.background =
+`hsl(${Math.random()*360},90%,50%)`;
+
+conf.style.animationDuration =
+(3 + Math.random()*3) + "s";
+
+document.body.appendChild(conf);
+
+setTimeout(()=>{
+conf.remove();
+},6000);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
